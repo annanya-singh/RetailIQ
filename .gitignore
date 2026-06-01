@@ -1,0 +1,9 @@
+*.pdf
+
+# System / IDE
+.qwen/
+.DS_Store
+Thumbs.db
+__pycache__/
+*.pyc
+.pytest_cache/

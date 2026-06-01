@@ -1,0 +1,53 @@
+version: "3.9"
+
+services:
+  api:
+    build:
+      context: .
+      target: api
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./data:/app/data
+      - api_db:/app/data
+    environment:
+      - STORE_INTELLIGENCE_ENV=production
+      - LOG_LEVEL=INFO
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+
+  pipeline:
+    build:
+      context: .
+      target: pipeline
+    volumes:
+      - ./data:/app/data
+      - ../CCTV\ Footage:/app/clips:ro
+    environment:
+      - LOG_LEVEL=INFO
+    profiles:
+      - run-pipeline
+    # Run once by default; override command for real-time mode
+    command: ["--input", "/app/clips", "--output", "/app/data/events/events.jsonl", "--fps", "3"]
+
+  dashboard:
+    build:
+      context: .
+      target: dashboard
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./data:/app/data
+    environment:
+      - API_BASE_URL=http://api:8000
+    profiles:
+      - dashboard
+    depends_on:
+      - api
+
+volumes:
+  api_db:
